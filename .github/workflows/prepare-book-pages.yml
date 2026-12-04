@@ -20,34 +20,7 @@ jobs:
           test "$(head -c 5 "$tmp")" = "%PDF-"
           test "$(stat -c%s "$tmp")" -gt 1000000
           mv "$tmp" "$target"
-          cat > .github/workflows/prepare-book-pages.yml <<'ORIGINAL_WORKFLOW'
-name: Prepare book pages
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: write
-jobs:
-  render:
-    if: ${{ !hashFiles('book-pages/.ready') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Render PDF pages as images
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils
-          mkdir -p book-pages
-          pdftoppm -jpeg -r 110 -jpegopt quality=88 'multimedia farsi - ویراستاری علمی.pdf' book-pages/page
-          touch book-pages/.ready
-      - name: Commit rendered pages
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add book-pages
-          git commit -m 'Render Persian book pages for reliable online reading' || exit 0
-          git push
-ORIGINAL_WORKFLOW
+          printf '%s' 'bmFtZTogUHJlcGFyZSBib29rIHBhZ2VzCm9uOgogIHB1c2g6CiAgICBicmFuY2hlczogW21haW5dCnBlcm1pc3Npb25zOgogIGNvbnRlbnRzOiB3cml0ZQpqb2JzOgogIHJlbmRlcjoKICAgIGlmOiAke3sgIWhhc2hGaWxlcygnYm9vay1wYWdlcy8ucmVhZHknKSB9fQogICAgcnVucy1vbjogdWJ1bnR1LWxhdGVzdAogICAgc3RlcHM6CiAgICAgIC0gdXNlczogYWN0aW9ucy9jaGVja291dEB2NAogICAgICAtIG5hbWU6IFJlbmRlciBQREYgcGFnZXMgYXMgaW1hZ2VzCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBzdWRvIGFwdC1nZXQgdXBkYXRlIC1xcQogICAgICAgICAgc3VkbyBhcHQtZ2V0IGluc3RhbGwgLXkgLXFxIHBvcHBsZXItdXRpbHMKICAgICAgICAgIG1rZGlyIC1wIGJvb2stcGFnZXMKICAgICAgICAgIHBkZnRvcHBtIC1qcGVnIC1yIDExMCAtanBlZ29wdCBxdWFsaXR5PTg4ICdtdWx0aW1lZGlhIGZhcnNpIC0g2YjbjNix2KfYs9iq2KfYsduMINi52YTZhduMLnBkZicgYm9vay1wYWdlcy9wYWdlCiAgICAgICAgICB0b3VjaCBib29rLXBhZ2VzLy5yZWFkeQogICAgICAtIG5hbWU6IENvbW1pdCByZW5kZXJlZCBwYWdlcwogICAgICAgIHJ1bjogfAogICAgICAgICAgZ2l0IGNvbmZpZyB1c2VyLm5hbWUgJ2dpdGh1Yi1hY3Rpb25zW2JvdF0nCiAgICAgICAgICBnaXQgY29uZmlnIHVzZXIuZW1haWwgJzQxODk4MjgyK2dpdGh1Yi1hY3Rpb25zW2JvdF1AdXNlcnMubm9yZXBseS5naXRodWIuY29tJwogICAgICAgICAgZ2l0IGFkZCBib29rLXBhZ2VzCiAgICAgICAgICBnaXQgY29tbWl0IC1tICdSZW5kZXIgUGVyc2lhbiBib29rIHBhZ2VzIGZvciByZWxpYWJsZSBvbmxpbmUgcmVhZGluZycgfHwgZXhpdCAwCiAgICAgICAgICBnaXQgcHVzaAo=' | base64 -d > .github/workflows/prepare-book-pages.yml
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$target" .github/workflows/prepare-book-pages.yml
