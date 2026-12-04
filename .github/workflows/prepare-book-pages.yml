@@ -5,24 +5,22 @@ on:
 permissions:
   contents: write
 jobs:
-  replace-book-pdf:
+  render:
+    if: ${{ !hashFiles('book-pages/.ready') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Replace only the PDF
-        env:
-          PDF_URL: https://d2ol7oe51mr4n9.cloudfront.net/user_3L2HUTTUyimZBVRyuJqmU0G0PBs/25b820f3-d47b-4321-8b74-6e908f5a4b84.pdf
+      - name: Render PDF pages as images
         run: |
-          set -euo pipefail
-          target='multimedia farsi - ویراستاری علمی.pdf'
-          tmp="$(mktemp)"
-          curl --fail --location --retry 3 "$PDF_URL" --output "$tmp"
-          test "$(head -c 5 "$tmp")" = "%PDF-"
-          test "$(stat -c%s "$tmp")" -gt 1000000
-          mv "$tmp" "$target"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          mkdir -p book-pages
+          pdftoppm -jpeg -r 110 -jpegopt quality=88 'multimedia farsi - ویراستاری علمی.pdf' book-pages/page
+          touch book-pages/.ready
+      - name: Commit rendered pages
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- "$target"
-          git diff --cached --stat
-          git commit -m 'Replace Persian multimedia book PDF'
+          git add book-pages
+          git commit -m 'Render Persian book pages for reliable online reading' || exit 0
           git push
