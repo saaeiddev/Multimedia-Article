@@ -386,6 +386,120 @@
     .hint{color:#9899ac}
     .stage{background:radial-gradient(ellipse at 52% 20%,rgba(94,63,151,.32),transparent 58%),radial-gradient(ellipse at 82% 82%,rgba(70,113,181,.16),transparent 45%),linear-gradient(180deg,#11111e 0%,#090a12 100%)}
     body.mobile-device .stage{background:radial-gradient(circle at 25% 18%,rgba(130,172,255,.2),transparent 35%),radial-gradient(circle at 78% 72%,rgba(175,150,255,.22),transparent 39%),linear-gradient(160deg,#11111e 0%,#171326 48%,#090a12 100%)}
+  
+    /* PDF.js reader: keeps the existing laptop and places the live BrainFacts model on printed page 21 only. */
+    #bookReader.frame{
+      position:absolute;
+      inset:0;
+      display:block;
+      width:100%;
+      height:100%;
+      border:0;
+      overflow:auto;
+      overscroll-behavior:contain;
+      background:#68727e;
+      padding:14px 0 28px;
+      direction:ltr;
+      scrollbar-color:#aab5c2 #e3e8ee;
+    }
+    #bookReader .reader-status{
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      padding:24px;
+      color:#263344;
+      background:#f5f7fa;
+      text-align:center;
+      font:600 14px/1.8 Tahoma,Arial,sans-serif;
+    }
+    #bookReader .reader-status a{
+      color:#2366ad;
+      text-decoration:underline;
+    }
+    #bookReader .pdf-page{
+      position:relative;
+      width:min(94%,980px);
+      margin:0 auto 16px;
+      background:#fff;
+      box-shadow:0 5px 22px rgba(0,0,0,.2);
+      overflow:hidden;
+    }
+    #bookReader .pdf-page canvas{
+      display:block;
+      width:100%;
+      height:auto;
+    }
+    #bookReader .brainfacts-embed{
+      position:absolute;
+      z-index:4;
+      left:6%;
+      top:42%;
+      width:88%;
+      height:52%;
+      display:grid;
+      grid-template-rows:36px minmax(0,1fr) 22px;
+      overflow:hidden;
+      border:1px solid #d3dae4;
+      border-radius:12px;
+      background:#f5f7fa;
+      box-shadow:0 8px 26px rgba(24,38,57,.2);
+      direction:ltr;
+    }
+    #bookReader .brainfacts-embed-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      min-width:0;
+      padding:0 11px;
+      color:#172538;
+      background:#f7f9fc;
+      border-bottom:1px solid #dce2e9;
+      font:700 12px/1.2 Tahoma,Arial,sans-serif;
+    }
+    #bookReader .brainfacts-embed-head a{
+      flex:0 0 auto;
+      color:#1769b1;
+      font:600 11px/1.2 Tahoma,Arial,sans-serif;
+      text-decoration:none;
+    }
+    #bookReader .brainfacts-embed iframe{
+      display:block;
+      width:100%;
+      height:100%;
+      min-height:0;
+      border:0;
+      background:#fff;
+    }
+    #bookReader .brainfacts-embed-credit{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      padding:0 9px;
+      color:#647184;
+      background:#f7f9fc;
+      border-top:1px solid #dce2e9;
+      font:10px/1 Tahoma,Arial,sans-serif;
+    }
+    @media(max-width:600px){
+      #bookReader.frame{padding:7px 0 18px}
+      #bookReader .pdf-page{width:98%;margin-bottom:9px}
+      #bookReader .brainfacts-embed{
+        left:3%;
+        width:94%;
+        top:42%;
+        height:52%;
+        grid-template-rows:32px minmax(0,1fr) 19px;
+        border-radius:8px;
+      }
+      #bookReader .brainfacts-embed-head{padding:0 7px;font-size:10px}
+      #bookReader .brainfacts-embed-head a{font-size:9px}
+      #bookReader .brainfacts-embed-credit{font-size:8px}
+    }
+
   </style>
 </head>
 <body>
@@ -402,7 +516,7 @@
       <div class="display-shell">
         <span class="camera" aria-hidden="true"></span>
         <div class="screen">
-          <iframe class="frame" src="https://docs.google.com/gview?embedded=true&url=https%3A%2F%2Fsaaeiddev.github.io%2FMultimedia-Article%2Fmultimedia%2520farsi%2520-%2520%25D9%2588%25DB%258C%25D8%25B1%25D8%25A7%25D8%25B3%25D8%25AA%25D8%25A7%25D8%25B1%DB%8C%2520%25D8%25B9%25D9%2584%25D9%2585%DB%8C.pdf" title="کتاب چندرسانه‌ای"></iframe>
+          <div id="bookReader" class="frame" aria-label="کتاب چندرسانه‌ای، نمایش صفحه‌به‌صفحه"></div>
           <div class="win11-taskbar" aria-hidden="true">
             <div></div>
             <div class="taskbar-icons">
@@ -434,6 +548,7 @@
       <div class="base" aria-hidden="true"></div>
     </div>
   </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     (function(){
       var ua=navigator.userAgent||"";
@@ -444,6 +559,105 @@
         var device=document.querySelector(".laptop");
         if(device) device.setAttribute("aria-label","نمایش کتاب روی آیفون با رابط شیشه‌ای iOS 27");
       }
+
+      var reader=document.getElementById("bookReader");
+      var pdfUrl="https://saaeiddev.github.io/Multimedia-Article/multimedia%20farsi%20-%20%D9%88%DB%8C%D8%B1%D8%A7%D8%B3%D8%AA%D8%A7%D8%B1%DB%8C%20%D8%B9%D9%84%D9%85%DB%8C.pdf";
+      var brainFactsUrl="https://www.brainfacts.org/3d-brain";
+
+      if(!reader) return;
+      if(!window.pdfjsLib){
+        reader.innerHTML='<div class="reader-status">نمایشگر کتاب بارگذاری نشد.<a href="'+pdfUrl+'" target="_blank" rel="noopener">باز کردن مستقیم فایل PDF</a></div>';
+        return;
+      }
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      reader.innerHTML='<div class="reader-status">در حال بارگذاری کتاب…</div>';
+
+      var loadingTask=pdfjsLib.getDocument({url:pdfUrl});
+      loadingTask.promise.then(async function(pdf){
+        reader.replaceChildren();
+        var pages=[];
+
+        for(var number=1;number<=pdf.numPages;number++){
+          var page=await pdf.getPage(number);
+          var baseViewport=page.getViewport({scale:1});
+          var shell=document.createElement("section");
+          shell.className="pdf-page";
+          shell.dataset.pageNumber=String(number);
+          shell.style.aspectRatio=baseViewport.width+"/"+baseViewport.height;
+
+          var canvas=document.createElement("canvas");
+          canvas.setAttribute("aria-label","صفحه "+number+" از کتاب");
+          shell.appendChild(canvas);
+
+          if(number===21){
+            var embed=document.createElement("section");
+            embed.className="brainfacts-embed";
+            embed.setAttribute("aria-label","مدل تعاملی سه‌بعدی مغز از BrainFacts");
+            embed.innerHTML=
+              '<div class="brainfacts-embed-head">'+
+                '<span>مدل تعاملی سه‌بعدی مغز</span>'+
+                '<a href="'+brainFactsUrl+'" target="_blank" rel="noopener noreferrer">باز کردن در BrainFacts ↗</a>'+
+              '</div>'+
+              '<iframe src="'+brainFactsUrl+'" title="BrainFacts 3D Brain interactive model" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
+              '<div class="brainfacts-embed-credit">Source: BrainFacts.org · Society for Neuroscience</div>';
+            shell.appendChild(embed);
+          }
+
+          reader.appendChild(shell);
+          pages.push({page:page,shell:shell,canvas:canvas,rendered:false,rendering:false});
+        }
+
+        async function renderPage(item){
+          if(item.rendered||item.rendering) return;
+          item.rendering=true;
+          try{
+            var base=item.page.getViewport({scale:1});
+            var cssWidth=item.shell.clientWidth||base.width;
+            var outputScale=Math.min(window.devicePixelRatio||1,2);
+            var viewport=item.page.getViewport({scale:(cssWidth/base.width)*outputScale});
+            var canvas=item.canvas;
+            canvas.width=Math.max(1,Math.floor(viewport.width));
+            canvas.height=Math.max(1,Math.floor(viewport.height));
+            canvas.style.width="100%";
+            canvas.style.height="auto";
+            var context=canvas.getContext("2d",{alpha:false});
+            await item.page.render({canvasContext:context,viewport:viewport}).promise;
+            item.rendered=true;
+          }catch(error){
+            console.error("Could not render book page",error);
+            item.shell.classList.add("page-render-error");
+          }finally{
+            item.rendering=false;
+          }
+        }
+
+        if("IntersectionObserver" in window){
+          var observer=new IntersectionObserver(function(entries){
+            entries.forEach(function(entry){
+              if(entry.isIntersecting){
+                var item=pages[Number(entry.target.dataset.pageNumber)-1];
+                if(item) renderPage(item);
+              }
+            });
+          },{root:reader,rootMargin:"900px 0px"});
+          pages.forEach(function(item){observer.observe(item.shell);});
+        }else{
+          for(var i=0;i<pages.length;i++) await renderPage(pages[i]);
+        }
+
+        window.addEventListener("resize",function(){
+          pages.forEach(function(item){
+            if(item.rendered){
+              item.rendered=false;
+              renderPage(item);
+            }
+          });
+        },{passive:true});
+      }).catch(function(error){
+        console.error("Could not load multimedia book PDF",error);
+        reader.innerHTML='<div class="reader-status">بارگذاری کتاب با مشکل روبه‌رو شد.<a href="'+pdfUrl+'" target="_blank" rel="noopener">باز کردن مستقیم فایل PDF</a></div>';
+      });
     })();
   </script>
 </body>
